@@ -12,10 +12,14 @@ export function ReceiveOrderDialog({
   onClose: () => void;
   onReceived: () => void;
 }) {
-  const { error, receiptItems, blockedItems, blockedMessage, handleConfirm } = useReceiveOrder(
-    order,
-    onReceived,
-  );
+  const {
+    error,
+    receiptItems,
+    blockedItems,
+    blockedMessage,
+    wardrobeError,
+    handleConfirm,
+  } = useReceiveOrder(order, onReceived);
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm">
@@ -38,12 +42,17 @@ export function ReceiveOrderDialog({
               </Stack>
           ))}
           {blockedMessage ? <Alert severity="warning">{blockedMessage}</Alert> : null}
+          {wardrobeError ? <Alert severity="error">{wardrobeError}</Alert> : null}
           {error ? <Alert severity="error">{error}</Alert> : null}
         </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Отмена</Button>
-        <Button variant="contained" onClick={handleConfirm} disabled={blockedItems.length > 0}>
+        <Button
+          variant="contained"
+          onClick={handleConfirm}
+          disabled={blockedItems.length > 0 || Boolean(wardrobeError)}
+        >
           Перенести в гардероб
         </Button>
       </DialogActions>

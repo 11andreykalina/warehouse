@@ -1,11 +1,16 @@
 export type { WardrobeItem } from './model/types';
 export {
+  formatWearPeriodConflictMessage,
+  getItemsWithUnexpiredWearPeriods,
+} from './model/availability';
+export {
   expiredWardrobeItemsArchived,
   getWardrobeItems,
   wardrobeItemsAdded,
   wardrobeLoadFailed,
   wardrobeReducer,
   wardrobeRestored,
+  useWardrobeData,
   useWardrobeItems,
 } from './model/store';
 export {

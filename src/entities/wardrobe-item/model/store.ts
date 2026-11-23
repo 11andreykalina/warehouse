@@ -169,9 +169,13 @@ export const {
 } = wardrobeSlice.actions;
 export const wardrobeReducer = wardrobeSlice.reducer;
 
+export function useWardrobeData() {
+  return useSelector((root: { wardrobe: WardrobeState }) => root.wardrobe);
+}
+
 export function useWardrobeItems() {
   const dispatch = useDispatch();
-  const state = useSelector((root: { wardrobe: WardrobeState }) => root.wardrobe);
+  const state = useWardrobeData();
 
   useEffect(() => {
     const refreshExpiredItems = () => dispatch(expiredWardrobeItemsArchived(getLocalDate()));

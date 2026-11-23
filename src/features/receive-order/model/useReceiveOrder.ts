@@ -6,16 +6,14 @@ import { formatProductEntitlement, getProductWearEntitlement, mockProducts } fro
 import { mockUser } from '@/entities/user';
 import {
   getDaysForPeriod,
+  formatWearPeriodConflictMessage,
   getLocalDate,
-  useWardrobeItems,
+  getItemsWithUnexpiredWearPeriods,
+  useWardrobeData,
   wardrobeItemsAdded,
 } from '@/entities/wardrobe-item';
 import type { UniformEligibilityProfile } from '@/shared/model';
-import {
-  formatWearConflictMessage,
-  getUnexpiredWearConflicts,
-  receiveOrder,
-} from './receiveOrder';
+import { receiveOrder } from './receiveOrder';
 
 const entitlementProfile: UniformEligibilityProfile = {
   gender: mockUser.measurements.gender ?? 'male',
@@ -28,11 +26,14 @@ const entitlementProfile: UniformEligibilityProfile = {
 export function useReceiveOrder(order: Order, onReceived: () => void) {
   const dispatch = useDispatch();
   const orders = useOrders();
-  const { items: wardrobeItems } = useWardrobeItems();
+  const { items: wardrobeItems, error: wardrobeError } = useWardrobeData();
   const [error, setError] = useState('');
-  const blockedItems = getUnexpiredWearConflicts(order, wardrobeItems);
+  const blockedItems = getItemsWithUnexpiredWearPeriods(
+    order.items.map((item) => item.productId),
+    wardrobeItems,
+  );
   const blockedMessage = blockedItems.length
-    ? formatWearConflictMessage(blockedItems)
+    ? formatWearPeriodConflictMessage(blockedItems)
     : undefined;
   const receiptItems = order.items.map((item) => {
     const product = mockProducts.find((candidate) => candidate.id === item.productId);
@@ -52,6 +53,11 @@ export function useReceiveOrder(order: Order, onReceived: () => void) {
   });
 
   const handleConfirm = () => {
+    if (wardrobeError) {
+      setError(wardrobeError);
+      return;
+    }
+
     try {
       const currentOrder = orders.find((candidate) => candidate.id === order.id);
       if (!currentOrder || currentOrder.status === 'issued') {
@@ -67,12 +73,12 @@ export function useReceiveOrder(order: Order, onReceived: () => void) {
       console.error('Could not register order receipt.', receiveError);
       setError(
         receiveError instanceof Error &&
-          receiveError.message.startsWith('Повторное получение пока недоступно:')
+          receiveError.message.startsWith('Нельзя добавить или получить эти позиции')
           ? receiveError.message
           : 'Не удалось записать получение. Проверьте заявку и свободное место в хранилище браузера, затем повторите попытку.',
       );
     }
   };
 
-  return { error, receiptItems, blockedItems, blockedMessage, handleConfirm };
+  return { error, receiptItems, blockedItems, blockedMessage, wardrobeError, handleConfirm };
 }

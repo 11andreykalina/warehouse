@@ -7,38 +7,12 @@ import {
 import type { UniformEligibilityProfile } from '@/shared/model';
 import {
   addDaysToDate,
+  formatWearPeriodConflictMessage,
   getDaysForPeriod,
+  getItemsWithUnexpiredWearPeriods,
   getLocalDate,
   type WardrobeItem,
 } from '@/entities/wardrobe-item';
-
-export function getUnexpiredWearConflicts(
-  order: Order,
-  wardrobeItems: WardrobeItem[],
-  today = getLocalDate(),
-): WardrobeItem[] {
-  const requestedProductIds = new Set(order.items.map((item) => item.productId));
-  const conflicts = new Map<string, WardrobeItem>();
-
-  for (const item of wardrobeItems) {
-    if (
-      requestedProductIds.has(item.productId) &&
-      item.expiresAt > today &&
-      !conflicts.has(item.productId)
-    ) {
-      conflicts.set(item.productId, item);
-    }
-  }
-
-  return [...conflicts.values()];
-}
-
-export function formatWearConflictMessage(items: WardrobeItem[]): string {
-  const details = items
-    .map((item) => `${item.name} (срок носки предыдущей выдачи заканчивается ${item.expiresAt})`)
-    .join('; ');
-  return `Повторное получение пока недоступно: ${details}.`;
-}
 
 export function receiveOrder(
   order: Order,
@@ -50,9 +24,13 @@ export function receiveOrder(
   }
 
   const issuedAt = getLocalDate();
-  const conflicts = getUnexpiredWearConflicts(order, wardrobeItems, issuedAt);
+  const conflicts = getItemsWithUnexpiredWearPeriods(
+    order.items.map((item) => item.productId),
+    wardrobeItems,
+    issuedAt,
+  );
   if (conflicts.length > 0) {
-    throw new Error(formatWearConflictMessage(conflicts));
+    throw new Error(formatWearPeriodConflictMessage(conflicts));
   }
 
   return order.items.flatMap((orderItem, itemIndex) => {

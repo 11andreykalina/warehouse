@@ -25,6 +25,8 @@ export function AddOutfitToCart({
     selectedSizes,
     notificationOpen,
     hasAllSizes,
+    blockedMessage,
+    wardrobeError,
     isButtonDisabled,
     handleOpen,
     handleSizeChange,
@@ -35,6 +37,16 @@ export function AddOutfitToCart({
 
   return (
     <>
+      {blockedMessage ? (
+        <Alert role="status" severity="warning" sx={{ mb: 1 }}>
+          {blockedMessage}
+        </Alert>
+      ) : null}
+      {wardrobeError ? (
+        <Alert role="alert" severity="error" sx={{ mb: 1 }}>
+          {wardrobeError}
+        </Alert>
+      ) : null}
       <Button
         variant="contained"
         startIcon={<AddShoppingCartOutlined />}
