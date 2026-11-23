@@ -7,10 +7,15 @@ import { mockUser } from '@/entities/user';
 import {
   getDaysForPeriod,
   getLocalDate,
+  useWardrobeItems,
   wardrobeItemsAdded,
 } from '@/entities/wardrobe-item';
 import type { UniformEligibilityProfile } from '@/shared/model';
-import { receiveOrder } from './receiveOrder';
+import {
+  formatWearConflictMessage,
+  getUnexpiredWearConflicts,
+  receiveOrder,
+} from './receiveOrder';
 
 const entitlementProfile: UniformEligibilityProfile = {
   gender: mockUser.measurements.gender ?? 'male',
@@ -23,7 +28,12 @@ const entitlementProfile: UniformEligibilityProfile = {
 export function useReceiveOrder(order: Order, onReceived: () => void) {
   const dispatch = useDispatch();
   const orders = useOrders();
+  const { items: wardrobeItems } = useWardrobeItems();
   const [error, setError] = useState('');
+  const blockedItems = getUnexpiredWearConflicts(order, wardrobeItems);
+  const blockedMessage = blockedItems.length
+    ? formatWearConflictMessage(blockedItems)
+    : undefined;
   const receiptItems = order.items.map((item) => {
     const product = mockProducts.find((candidate) => candidate.id === item.productId);
     const entitlement = product
@@ -48,14 +58,21 @@ export function useReceiveOrder(order: Order, onReceived: () => void) {
         throw new Error('The order no longer exists or has already been issued.');
       }
 
-      dispatch(wardrobeItemsAdded(receiveOrder(currentOrder, entitlementProfile)));
+      dispatch(
+        wardrobeItemsAdded(receiveOrder(currentOrder, entitlementProfile, wardrobeItems)),
+      );
       dispatch(orderMarkedIssued(currentOrder.id));
       onReceived();
     } catch (receiveError) {
       console.error('Could not register order receipt.', receiveError);
-      setError('Не удалось записать получение. Проверьте заявку и свободное место в хранилище браузера, затем повторите попытку.');
+      setError(
+        receiveError instanceof Error &&
+          receiveError.message.startsWith('Повторное получение пока недоступно:')
+          ? receiveError.message
+          : 'Не удалось записать получение. Проверьте заявку и свободное место в хранилище браузера, затем повторите попытку.',
+      );
     }
   };
 
-  return { error, receiptItems, handleConfirm };
+  return { error, receiptItems, blockedItems, blockedMessage, handleConfirm };
 }

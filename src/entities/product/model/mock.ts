@@ -33,6 +33,24 @@ const catalogProducts: CatalogProduct[] = [
         ],
         note: 'Срок зависит от примечаний к норме и характера службы.',
       },
+      {
+        norm: '3',
+        period: { value: 2, unit: 'years' },
+        quantity: '1 штука',
+        periodOverrides: [
+          {
+            requiredDuties: ['traffic-supervision'],
+            period: { value: 1, unit: 'years' },
+            note: 'Для сотрудников, осуществляющих надзор за дорожным движением.',
+          },
+          {
+            requiredDuties: ['external-service'],
+            period: { value: 2, unit: 'years' },
+            note: 'Для сотрудников, несущих наружную службу (кроме надзора за дорожным движением).',
+          },
+        ],
+        note: 'Срок зависит от примечаний к норме и характера службы.',
+      },
     ],
   },
   {
@@ -45,6 +63,32 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'caps',
     season: 'all-season',
     availableSizes: ['56', '57', '58', '59', '60'],
+    entitlements: [
+      {
+        norm: '2',
+        period: { value: 4, unit: 'years' },
+        quantity: '1 штука',
+        periodOverrides: [
+          {
+            requiredDuties: ['external-service'],
+            period: { value: 5, unit: 'years' },
+            note: 'Для сотрудников, несущих наружную службу.',
+          },
+        ],
+      },
+      {
+        norm: '3',
+        period: { value: 4, unit: 'years' },
+        quantity: '1 штука',
+        periodOverrides: [
+          {
+            requiredDuties: ['external-service'],
+            period: { value: 5, unit: 'years' },
+            note: 'Для сотрудников, несущих наружную службу.',
+          },
+        ],
+      },
+    ],
   },
   {
     id: 'ushanka-winter-001',
@@ -56,6 +100,10 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'caps',
     season: 'winter',
     availableSizes: ['56', '57', '58', '59', '60'],
+    entitlements: [
+      { norm: '2', period: { value: 3, unit: 'years' }, quantity: '1 штука' },
+      { norm: '3', period: { value: 3, unit: 'years' }, quantity: '1 штука' },
+    ],
   },
   {
     id: 'polo-dark-blue-001',
@@ -76,6 +124,18 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'summer-outerwear',
     season: 'summer',
     availableSizes: ['46-3', '48-3', '50-3', '52-3', '54-3'],
+    entitlements: [
+      {
+        norm: '2',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 комплект',
+      },
+      {
+        norm: '3',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 комплект',
+      },
+    ],
   },
   {
     id: 'summer-suit-jacket-001',
@@ -86,6 +146,20 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'summer-outerwear',
     season: 'summer',
     availableSizes: ['46-3', '48-3', '50-3', '52-3', '54-3'],
+    entitlements: [
+      {
+        norm: '2',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 комплект',
+        periodAdjustments: [{ norm: '17', years: 1 }],
+      },
+      {
+        norm: '3',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 комплект',
+        periodAdjustments: [{ norm: '17', years: 1 }],
+      },
+    ],
   },
   {
     id: 'lightweight-trousers-001',
@@ -96,6 +170,10 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'trousers',
     season: 'summer',
     availableSizes: ['46-3', '48-3', '50-3', '52-3', '54-3'],
+    entitlements: [
+      { norm: '2', period: { value: 1, unit: 'years' }, quantity: '1 комплект' },
+      { norm: '3', period: { value: 1, unit: 'years' }, quantity: '1 комплект' },
+    ],
   },
   {
     id: 'summer-suit-trousers-001',
@@ -106,6 +184,20 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'trousers',
     season: 'summer',
     availableSizes: ['46-3', '48-3', '50-3', '52-3', '54-3'],
+    entitlements: [
+      {
+        norm: '2',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 комплект',
+        periodAdjustments: [{ norm: '17', years: 1 }],
+      },
+      {
+        norm: '3',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 комплект',
+        periodAdjustments: [{ norm: '17', years: 1 }],
+      },
+    ],
   },
   {
     id: 'tshirt-dark-blue-001',
@@ -116,6 +208,10 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'tshirts',
     season: 'summer',
     availableSizes: ['46-3', '48-3', '50-3', '52-3', '54-3'],
+    entitlements: [
+      { norm: '2', period: { value: 1, unit: 'years' }, quantity: '2 штуки' },
+      { norm: '3', period: { value: 1, unit: 'years' }, quantity: '2 штуки' },
+    ],
   },
   {
     id: 'tshirt-white-001',
@@ -126,6 +222,10 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'tshirts',
     season: 'summer',
     availableSizes: ['46-3', '48-3', '50-3', '52-3', '54-3'],
+    entitlements: [
+      { norm: '2', period: { value: 1, unit: 'years' }, quantity: '2 штуки' },
+      { norm: '3', period: { value: 1, unit: 'years' }, quantity: '2 штуки' },
+    ],
   },
   {
     id: 'trouser-belt-001',
@@ -136,6 +236,10 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'belts',
     season: 'summer',
     availableSizes: ['S', 'M', 'L', 'XL'],
+    entitlements: [
+      { norm: '2', period: { value: 5, unit: 'years' }, quantity: '1 штука' },
+      { norm: '3', period: { value: 5, unit: 'years' }, quantity: '1 штука' },
+    ],
   },
   {
     id: 'waist-belt-001',
@@ -146,6 +250,10 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'belts',
     season: 'summer',
     availableSizes: ['S', 'M', 'L', 'XL'],
+    entitlements: [
+      { norm: '2', period: { value: 10, unit: 'years' }, quantity: '1 штука' },
+      { norm: '3', period: { value: 10, unit: 'years' }, quantity: '1 штука' },
+    ],
   },
   {
     id: 'black-socks-001',
@@ -156,6 +264,20 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'socks',
     season: 'summer',
     availableSizes: ['25', '27', '29'],
+    entitlements: [
+      {
+        norm: '2',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 пара',
+        periodAdjustments: [{ norm: '17', years: 1 }],
+      },
+      {
+        norm: '3',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 пара',
+        periodAdjustments: [{ norm: '17', years: 1 }],
+      },
+    ],
   },
   {
     id: 'black-shoes-001',
@@ -166,6 +288,20 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'low-shoes',
     season: 'summer',
     availableSizes: ['39', '40', '41', '42', '43', '44', '45'],
+    entitlements: [
+      {
+        norm: '2',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 пара',
+        periodAdjustments: [{ norm: '17', years: 3.5 }],
+      },
+      {
+        norm: '3',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 пара',
+        periodAdjustments: [{ norm: '17', years: 3.5 }],
+      },
+    ],
   },
   {
     id: 'lightweight-boots-001',
@@ -176,6 +312,20 @@ const catalogProducts: CatalogProduct[] = [
     subsCategoryId: 'boots',
     season: 'summer',
     availableSizes: ['39', '40', '41', '42', '43', '44', '45'],
+    entitlements: [
+      {
+        norm: '2',
+        period: { value: 3, unit: 'years' },
+        quantity: '1 пара',
+        periodAdjustments: [{ norm: '17', years: 3.5 }],
+      },
+      {
+        norm: '3',
+        period: { value: 3, unit: 'years' },
+        quantity: '1 пара',
+        periodAdjustments: [{ norm: '17', years: 3.5 }],
+      },
+    ],
   },
   {
     id: 'female-blouse-dark-blue-001',
@@ -266,7 +416,9 @@ const catalogProducts: CatalogProduct[] = [
     season: 'summer',
     availableSizes: ['42', '44', '46', '48', '50', '82'],
     gender: 'female',
-    entitlements: [],
+    entitlements: [
+      { norm: '4', period: { value: 1, unit: 'years' }, quantity: '1 комплект' },
+    ],
   },
   {
     id: 'female-shoes-black-001',
@@ -278,7 +430,14 @@ const catalogProducts: CatalogProduct[] = [
     season: 'all-season',
     availableSizes: ['35', '36', '37', '38', '39', '40', '41'],
     gender: 'female',
-    entitlements: [],
+    entitlements: [
+      {
+        norm: '4',
+        period: { value: 1, unit: 'years' },
+        quantity: '1 пара',
+        periodAdjustments: [{ norm: '17', years: 3.5 }],
+      },
+    ],
   },
   {
     id: 'dps-vest-high-visibility-001',

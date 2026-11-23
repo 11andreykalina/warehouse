@@ -41,17 +41,29 @@ export function getDaysForPeriod(
   startDate: string,
   period: { value: number; unit: 'days' | 'years' },
 ): number {
-  if (!isDateOnly(startDate) || !Number.isInteger(period.value) || period.value < 1) {
+  if (!isDateOnly(startDate) || !Number.isFinite(period.value) || period.value < 1) {
     throw new Error('A valid start date and positive wear period are required.');
   }
 
   if (period.unit === 'days') {
+    if (!Number.isInteger(period.value)) {
+      throw new Error('A whole number of days is required.');
+    }
     return period.value;
   }
 
+  const periodMonths = Math.round(period.value * 12);
+  if (Math.abs(period.value * 12 - periodMonths) > Number.EPSILON * 12) {
+    throw new Error('Wear periods in years must use whole months.');
+  }
+
   const [year, month, day] = startDate.split('-').map(Number);
-  const targetYear = year + period.value;
-  const lastDayOfTargetMonth = new Date(targetYear, month, 0).getDate();
-  const targetDate = getLocalDate(new Date(targetYear, month - 1, Math.min(day, lastDayOfTargetMonth)));
+  const targetMonthIndex = year * 12 + month - 1 + periodMonths;
+  const targetYear = Math.floor(targetMonthIndex / 12);
+  const targetMonth = targetMonthIndex % 12;
+  const lastDayOfTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+  const targetDate = getLocalDate(
+    new Date(targetYear, targetMonth, Math.min(day, lastDayOfTargetMonth)),
+  );
   return getDaysUntil(targetDate, startDate);
 }

@@ -12,7 +12,10 @@ export function ReceiveOrderDialog({
   onClose: () => void;
   onReceived: () => void;
 }) {
-  const { error, receiptItems, handleConfirm } = useReceiveOrder(order, onReceived);
+  const { error, receiptItems, blockedItems, blockedMessage, handleConfirm } = useReceiveOrder(
+    order,
+    onReceived,
+  );
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm">
@@ -20,7 +23,7 @@ export function ReceiveOrderDialog({
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <Typography variant="body2" color="text.secondary">
-            Срок носки рассчитывается автоматически и не редактируется здесь. Для позиций с внесённой нормой применяется её срок; для остальных используется временный демонстрационный срок 3 года. С даты получения начнётся обратный отсчёт, после которого вещь автоматически попадёт в архив.
+            Срок носки рассчитывается автоматически и не редактируется здесь. Для проверенных позиций применяется срок по норме снабжения; для остальных используется временный демонстрационный срок 3 года. Повторно получить ту же позицию можно после окончания срока предыдущей выдачи.
           </Typography>
           {receiptItems.map((item) => (
               <Stack key={item.key} spacing={0.5}>
@@ -34,12 +37,13 @@ export function ReceiveOrderDialog({
                 ) : null}
               </Stack>
           ))}
+          {blockedMessage ? <Alert severity="warning">{blockedMessage}</Alert> : null}
           {error ? <Alert severity="error">{error}</Alert> : null}
         </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Отмена</Button>
-        <Button variant="contained" onClick={handleConfirm}>
+        <Button variant="contained" onClick={handleConfirm} disabled={blockedItems.length > 0}>
           Перенести в гардероб
         </Button>
       </DialogActions>

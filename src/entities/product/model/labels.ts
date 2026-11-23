@@ -20,7 +20,18 @@ function pluralize(value: number, one: string, few: string, many: string) {
 
 export function formatWearPeriod(period: ProductEntitlement['period']): string {
   if (period.unit === 'years') {
-    return `${period.value} ${pluralize(period.value, 'год', 'года', 'лет')}`;
+    const totalMonths = Math.round(period.value * 12);
+    const years = Math.floor(totalMonths / 12);
+    const months = totalMonths % 12;
+    const parts: string[] = [];
+
+    if (years > 0) {
+      parts.push(`${years} ${pluralize(years, 'год', 'года', 'лет')}`);
+    }
+    if (months > 0) {
+      parts.push(`${months} ${pluralize(months, 'месяц', 'месяца', 'месяцев')}`);
+    }
+    return parts.join(' ');
   }
 
   return `${period.value} ${pluralize(period.value, 'день', 'дня', 'дней')}`;
