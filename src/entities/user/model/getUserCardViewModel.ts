@@ -3,8 +3,8 @@ import {
   uniformGenderLabels,
   uniformNormLabels,
   uniformRankGroupLabels,
-  uniformServiceLabels,
 } from '@/shared/model';
+import { getRankServiceType, rankServiceLabels } from './profileOptions';
 import type { User } from './types';
 
 export function getUserCardViewModel(user: User) {
@@ -37,8 +37,11 @@ export function getUserCardViewModel(user: User) {
       { label: 'Номер жетона', value: user.badgeNumber },
       { label: 'Номер телефона', value: user.phone || 'Не указан' },
       { label: 'Подразделение', value: user.service.department || 'Не указано' },
-      { label: 'Наименование места службы', value: user.service.locationName || 'Не указано' },
-      { label: 'Служба', value: uniformServiceLabels[user.service.uniformService] },
+      { label: 'Территориальный орган', value: user.service.locationName || 'Не указано' },
+      {
+        label: 'Служба',
+        value: rankServiceLabels[getRankServiceType(user.service.rankServiceType, user.service.rank)],
+      },
       {
         label: 'Пол',
         value: user.measurements.gender
@@ -53,6 +56,10 @@ export function getUserCardViewModel(user: User) {
       },
       { label: 'Звание', value: user.service.rank ?? 'Не указано' },
       { label: 'Размер одежды', value: user.measurements.clothingSize ?? 'Не указан' },
+      {
+        label: 'Рост',
+        value: user.measurements.height ? `${user.measurements.height} см` : 'Не указан',
+      },
       { label: 'Размер обуви', value: user.measurements.shoeSize ?? 'Не указан' },
       { label: 'Размер головного убора', value: user.measurements.headSize ?? 'Не указан' },
     ],

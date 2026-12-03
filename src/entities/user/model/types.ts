@@ -5,6 +5,7 @@ import type {
     UniformRankGroup,
     UniformService,
 } from '@/shared/model';
+import type { RankServiceType } from './profileOptions';
 
 export type Gender = Exclude<UniformGender, 'unisex'>;
 
@@ -17,6 +18,7 @@ export interface UserIdentity {
 
 export interface UserService {
     rank?: string;
+    rankServiceType?: RankServiceType;
     position?: string;
     department: string;
     locationName?: string;

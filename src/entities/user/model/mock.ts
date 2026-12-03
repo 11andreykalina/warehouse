@@ -13,10 +13,11 @@ export const mockUser: User = {
   },
   service: {
     rank: 'старший лейтенант полиции',
+    rankServiceType: 'police',
     position: 'эксперт-криминалист',
-    department: 'ОМВД России по г. Шахты',
+    department: 'Экспертно-криминалистическое подразделение',
     locationName: 'Отдел МВД России по Константиновскому району',
-    uniformService: 'investigation',
+    uniformService: 'expert',
     rankGroup: 'senior-middle',
     uniformDuties: [],
     uniformConditions: [],

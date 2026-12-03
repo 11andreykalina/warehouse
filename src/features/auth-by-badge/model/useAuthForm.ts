@@ -3,12 +3,20 @@ import { useNavigate } from 'react-router-dom';
 
 import type { UniformGender, UniformService } from '@/shared/model';
 import {
+  departmentOptions,
+  getRankForService,
+  getRankGroupFromSpecialRank,
+  getSpecialRankOptions,
+  rankServiceTypes,
+  type RankServiceType,
+} from '@/entities/user';
+import {
   findRegisteredUser,
   registerMockUser,
   saveCurrentUser,
   setAuthenticated,
 } from './auth';
-import { registrationGenders, registrationServices } from './authFormOptions';
+import { registrationGenders } from './authFormOptions';
 
 type AuthMode = 'login' | 'register';
 type AuthFormValues = {
@@ -18,12 +26,14 @@ type AuthFormValues = {
   birthDate: string;
   badgeNumber: string;
   phone: string;
-  service: Exclude<UniformService, 'general'>;
+  rankServiceType: RankServiceType;
+  uniformService: Exclude<UniformService, 'general'>;
   department: string;
   locationName: string;
   rank: string;
   gender: Exclude<UniformGender, 'unisex'>;
   clothingSize: string;
+  height: string;
   shoeSize: string;
   headSize: string;
   email: string;
@@ -39,12 +49,14 @@ function createInitialFormValues(): AuthFormValues {
     birthDate: '',
     badgeNumber: '',
     phone: '',
-    service: 'investigation',
-    department: 'ОМВД России по г. Шахты',
+    rankServiceType: 'police',
+    uniformService: 'expert',
+    department: 'Экспертно-криминалистическое подразделение',
     locationName: 'Отдел МВД России по Константиновскому району',
     rank: '',
     gender: 'male',
     clothingSize: '',
+    height: '',
     shoeSize: '',
     headSize: '',
     email: '',
@@ -66,11 +78,31 @@ export function useAuthForm(mode: AuthMode) {
     setValues((current) => ({ ...current, [field]: value }));
   };
 
-  const updateService = (value: string) => {
-    const service = registrationServices.find((candidate) => candidate === value);
-    if (service) {
-      updateField('service', service);
-    }
+  const updateRankServiceType = (value: string) => {
+    const rankServiceType = rankServiceTypes.find((candidate) => candidate === value);
+    if (!rankServiceType) return;
+
+    setValues((current) => ({
+      ...current,
+      rankServiceType,
+      rank: getRankForService(current.rank, rankServiceType),
+    }));
+  };
+
+  const updateDepartment = (value: string) => {
+    const department = departmentOptions.find((option) => option.label === value);
+    if (!department) return;
+
+    setValues((current) => ({
+      ...current,
+      department: department.label,
+      uniformService: department.uniformService,
+    }));
+  };
+
+  const updateRank = (value: string) => {
+    if (!getSpecialRankOptions(values.rankServiceType).includes(value)) return;
+    updateField('rank', value);
   };
 
   const updateGender = (value: string) => {
@@ -111,7 +143,7 @@ export function useAuthForm(mode: AuthMode) {
       values.birthDate,
       values.badgeNumber.trim(),
       values.phone.trim(),
-      values.service,
+      values.rankServiceType,
       values.department.trim(),
       values.locationName.trim(),
       values.rank.trim(),
@@ -121,13 +153,20 @@ export function useAuthForm(mode: AuthMode) {
     ];
 
     if (requiredFields.some((field) => !field)) {
-      setError('Заполните обязательные поля: фамилия, имя, дата рождения, номер жетона, служба, подразделение, наименование места службы, номер телефона, звание, пол и пароль.');
+      setError('Заполните обязательные поля: фамилия, имя, дата рождения, номер жетона, служба, подразделение, территориальный орган, номер телефона, звание, пол и пароль.');
       setSuccessMessage('');
       return;
     }
 
     if (values.password !== values.confirmPassword) {
       setError('Пароли не совпадают.');
+      setSuccessMessage('');
+      return;
+    }
+
+    const height = values.height.trim() ? Number(values.height) : undefined;
+    if (height !== undefined && (!Number.isFinite(height) || height < 100 || height > 230)) {
+      setError('Укажите рост от 100 до 230 см.');
       setSuccessMessage('');
       return;
     }
@@ -147,17 +186,19 @@ export function useAuthForm(mode: AuthMode) {
         },
         service: {
           rank: values.rank.trim(),
+          rankServiceType: values.rankServiceType,
           department: values.department.trim(),
           locationName: values.locationName.trim(),
           position: 'Сотрудник',
-          uniformService: values.service,
-          rankGroup: 'senior-middle',
+          uniformService: values.uniformService,
+          rankGroup: getRankGroupFromSpecialRank(values.rank),
           uniformDuties: [],
           uniformConditions: [],
         },
         measurements: {
           gender: values.gender,
           clothingSize: values.clothingSize.trim() || undefined,
+          height,
           shoeSize: values.shoeSize.trim() || undefined,
           headSize: values.headSize.trim() || undefined,
         },
@@ -172,11 +213,14 @@ export function useAuthForm(mode: AuthMode) {
         birthDate: '',
         badgeNumber: '',
         phone: '',
-        department: 'ОМВД России по г. Шахты',
+        rankServiceType: 'police',
+        uniformService: 'expert',
+        department: 'Экспертно-криминалистическое подразделение',
         locationName: 'Отдел МВД России по Константиновскому району',
         rank: '',
         gender: 'male',
         clothingSize: '',
+        height: '',
         shoeSize: '',
         headSize: '',
         email: '',
@@ -192,5 +236,15 @@ export function useAuthForm(mode: AuthMode) {
 
   const handleSubmit = mode === 'register' ? handleRegisterSubmit : handleLoginSubmit;
 
-  return { values, updateField, updateService, updateGender, handleSubmit, error, successMessage };
+  return {
+    values,
+    updateField,
+    updateRankServiceType,
+    updateDepartment,
+    updateRank,
+    updateGender,
+    handleSubmit,
+    error,
+    successMessage,
+  };
 }

@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom';
 import { Alert, MenuItem, Stack, TextField, Typography } from '@mui/material';
 
-import { Button, Input } from '@/shared/ui';
 import {
-  uniformServiceLabels,
-} from '@/shared/model';
-import { registrationGenders, registrationServices } from '../model/authFormOptions';
+  clothingSizeOptions,
+  departmentOptions,
+  getSpecialRankOptions,
+  headSizeOptions,
+  rankServiceOptions,
+  shoeSizeOptions,
+} from '@/entities/user';
+import { Button, Input } from '@/shared/ui';
+import { registrationGenders } from '../model/authFormOptions';
 import { useAuthForm } from '../model/useAuthForm';
 import { authFormSx } from './AuthForm.styles';
 
@@ -26,12 +31,15 @@ export function AuthForm({ mode = 'login' }: AuthFormProps) {
   const {
     values,
     updateField,
-    updateService,
+    updateRankServiceType,
+    updateDepartment,
+    updateRank,
     updateGender,
     handleSubmit,
     error,
     successMessage,
   } = useAuthForm(mode);
+  const rankOptions = getSpecialRankOptions(values.rankServiceType);
 
   return (
     <Stack component="form" onSubmit={handleSubmit} spacing={2} sx={authFormSx}>
@@ -56,19 +64,31 @@ export function AuthForm({ mode = 'login' }: AuthFormProps) {
             select
             label="Служба"
             required
-            value={values.service}
-            onChange={(event) => updateService(event.target.value)}
+            value={values.rankServiceType}
+            onChange={(event) => updateRankServiceType(event.target.value)}
           >
-            {registrationServices.map((uniformService) => (
-              <MenuItem key={uniformService} value={uniformService}>
-                {uniformServiceLabels[uniformService]}
+            {rankServiceOptions.map(({ value, label }) => (
+              <MenuItem key={value} value={value}>
+                {label}
               </MenuItem>
             ))}
           </Input>
-          <Input label="Подразделение" required value={values.department} onChange={(event) => updateField('department', event.target.value)} />
           <Input
             select
-            label="Наименование места службы"
+            label="Подразделение"
+            required
+            value={values.department}
+            onChange={(event) => updateDepartment(event.target.value)}
+          >
+            {departmentOptions.map((option) => (
+              <MenuItem key={option.label} value={option.label}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </Input>
+          <Input
+            select
+            label="Территориальный орган"
             required
             value={values.locationName}
             onChange={(event) => updateField('locationName', event.target.value)}
@@ -79,7 +99,17 @@ export function AuthForm({ mode = 'login' }: AuthFormProps) {
               </MenuItem>
             ))}
           </Input>
-          <Input label="Звание" required value={values.rank} onChange={(event) => updateField('rank', event.target.value)} />
+          <Input
+            select
+            label="Звание"
+            required
+            value={values.rank}
+            onChange={(event) => updateRank(event.target.value)}
+          >
+            {rankOptions.map((rank) => (
+              <MenuItem key={rank} value={rank}>{rank}</MenuItem>
+            ))}
+          </Input>
           <Input
             select
             label="Пол"
@@ -91,9 +121,45 @@ export function AuthForm({ mode = 'login' }: AuthFormProps) {
               <MenuItem key={value} value={value}>{label}</MenuItem>
             ))}
           </Input>
-          <Input label="Размер одежды" value={values.clothingSize} onChange={(event) => updateField('clothingSize', event.target.value)} />
-          <Input label="Размер обуви" value={values.shoeSize} onChange={(event) => updateField('shoeSize', event.target.value)} />
-          <Input label="Размер головного убора" value={values.headSize} onChange={(event) => updateField('headSize', event.target.value)} />
+          <Input
+            select
+            label="Размер одежды"
+            value={values.clothingSize}
+            onChange={(event) => updateField('clothingSize', event.target.value)}
+          >
+            {clothingSizeOptions.map((size) => (
+              <MenuItem key={size} value={size}>{size}</MenuItem>
+            ))}
+          </Input>
+          <TextField
+            fullWidth
+            size="small"
+            label="Рост (см)"
+            type="number"
+            value={values.height}
+            slotProps={{ htmlInput: { min: 100, max: 230, step: 1 } }}
+            onChange={(event) => updateField('height', event.target.value)}
+          />
+          <Input
+            select
+            label="Размер обуви"
+            value={values.shoeSize}
+            onChange={(event) => updateField('shoeSize', event.target.value)}
+          >
+            {shoeSizeOptions.map((size) => (
+              <MenuItem key={size} value={size}>{size}</MenuItem>
+            ))}
+          </Input>
+          <Input
+            select
+            label="Размер головного убора"
+            value={values.headSize}
+            onChange={(event) => updateField('headSize', event.target.value)}
+          >
+            {headSizeOptions.map((size) => (
+              <MenuItem key={size} value={size}>{size}</MenuItem>
+            ))}
+          </Input>
           <Input label="Email" type="email" autoComplete="email" value={values.email} onChange={(event) => updateField('email', event.target.value)} />
         </>
       ) : (

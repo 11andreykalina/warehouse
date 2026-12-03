@@ -1,9 +1,18 @@
 import { Alert, MenuItem, Stack, TextField } from '@mui/material';
 
-import { UserCard } from '@/entities/user';
+import {
+  clothingSizeOptions,
+  departmentOptions,
+  getRankServiceType,
+  getSpecialRankOptions,
+  headSizeOptions,
+  rankServiceOptions,
+  shoeSizeOptions,
+  UserCard,
+} from '@/entities/user';
 import { Button, Input, PageStack, SectionHeading } from '@/shared/ui';
 import { useProfileForm } from '../model/useProfileForm';
-import { profileGenderOptions, profileServiceOptions } from '../model/profileOptions';
+import { profileGenderOptions } from '../model/profileOptions';
 import { profileActionSx } from './ProfilePage.styles';
 
 const defaultLocations = [
@@ -25,11 +34,17 @@ export function ProfilePage() {
     handleFieldChange,
     handleIdentityChange,
     handleServiceChange,
+    handleDepartmentChange,
+    handleRankServiceTypeChange,
+    handleRankChange,
     handleMeasurementChange,
-    handleUniformServiceChange,
+    handleHeightChange,
     handleGenderChange,
     handleSave,
   } = useProfileForm();
+  const rankServiceType = getRankServiceType(user.service.rankServiceType, user.service.rank);
+  const rankOptions = getSpecialRankOptions(rankServiceType);
+  const clothingSize = user.measurements.clothingSize?.match(/^(\d+)/)?.[1] ?? '';
 
   return (
     <PageStack>
@@ -55,26 +70,55 @@ export function ProfilePage() {
           />
           <Input label="Номер жетона" value={user.badgeNumber} onChange={(event) => handleFieldChange('badgeNumber', event.target.value)} />
           <Input label="Номер телефона" value={user.phone} onChange={(event) => handleFieldChange('phone', event.target.value)} />
-          <Input select label="Служба" value={user.service.uniformService} onChange={(event) => handleUniformServiceChange(event.target.value)}>
-            {profileServiceOptions.map(([service, label]) => (
-              <MenuItem key={service} value={service}>{label}</MenuItem>
+          <Input select label="Служба" value={rankServiceType} onChange={(event) => handleRankServiceTypeChange(event.target.value)}>
+            {rankServiceOptions.map(({ value, label }) => (
+              <MenuItem key={value} value={value}>{label}</MenuItem>
             ))}
           </Input>
-          <Input label="Подразделение" value={user.service.department} onChange={(event) => handleServiceChange('department', event.target.value)} />
-          <Input select label="Наименование места службы" value={user.service.locationName ?? defaultLocations[0]} onChange={(event) => handleServiceChange('locationName', event.target.value)}>
+          <Input select label="Подразделение" value={user.service.department} onChange={(event) => handleDepartmentChange(event.target.value)}>
+            {departmentOptions.map((option) => (
+              <MenuItem key={option.label} value={option.label}>{option.label}</MenuItem>
+            ))}
+          </Input>
+          <Input select label="Территориальный орган" value={user.service.locationName ?? defaultLocations[0]} onChange={(event) => handleServiceChange('locationName', event.target.value)}>
             {defaultLocations.map((location) => (
               <MenuItem key={location} value={location}>{location}</MenuItem>
             ))}
           </Input>
-          <Input label="Звание" value={user.service.rank ?? ''} onChange={(event) => handleServiceChange('rank', event.target.value)} />
+          <Input select label="Звание" value={user.service.rank ?? ''} onChange={(event) => handleRankChange(event.target.value)}>
+            {rankOptions.map((rank) => (
+              <MenuItem key={rank} value={rank}>{rank}</MenuItem>
+            ))}
+          </Input>
           <Input select label="Пол" value={user.measurements.gender ?? 'male'} onChange={(event) => handleGenderChange(event.target.value)}>
             {profileGenderOptions.map(([value, label]) => (
               <MenuItem key={value} value={value}>{label}</MenuItem>
             ))}
           </Input>
-          <Input label="Размер одежды" value={user.measurements.clothingSize ?? ''} onChange={(event) => handleMeasurementChange('clothingSize', event.target.value)} />
-          <Input label="Размер обуви" value={user.measurements.shoeSize ?? ''} onChange={(event) => handleMeasurementChange('shoeSize', event.target.value)} />
-          <Input label="Размер головного убора" value={user.measurements.headSize ?? ''} onChange={(event) => handleMeasurementChange('headSize', event.target.value)} />
+          <Input select label="Размер одежды" value={clothingSize} onChange={(event) => handleMeasurementChange('clothingSize', event.target.value)}>
+            {clothingSizeOptions.map((size) => (
+              <MenuItem key={size} value={size}>{size}</MenuItem>
+            ))}
+          </Input>
+          <TextField
+            fullWidth
+            size="small"
+            label="Рост (см)"
+            type="number"
+            value={user.measurements.height ?? ''}
+            slotProps={{ htmlInput: { min: 100, max: 230, step: 1 } }}
+            onChange={(event) => handleHeightChange(event.target.value)}
+          />
+          <Input select label="Размер обуви" value={user.measurements.shoeSize ?? ''} onChange={(event) => handleMeasurementChange('shoeSize', event.target.value)}>
+            {shoeSizeOptions.map((size) => (
+              <MenuItem key={size} value={size}>{size}</MenuItem>
+            ))}
+          </Input>
+          <Input select label="Размер головного убора" value={user.measurements.headSize ?? ''} onChange={(event) => handleMeasurementChange('headSize', event.target.value)}>
+            {headSizeOptions.map((size) => (
+              <MenuItem key={size} value={size}>{size}</MenuItem>
+            ))}
+          </Input>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
             <Button variant="primary" onClick={handleSave}>Сохранить</Button>
             <Button variant="secondary" onClick={handleCancelEdit}>Отмена</Button>

@@ -25,8 +25,9 @@ export function useAddToCart(productId: string, size: string) {
     ...pendingOrderItems,
     { productId, quantity: 1 },
   ]).length
-    ? 'Эта позиция уже есть в корзине или в заявке, ожидающей выдачи.'
+    ? 'После подтверждения эта позиция будет добавлена в корзину.'
     : undefined;
+  const visibleDuplicateMessage = added ? undefined : duplicateMessage;
   const blockedItems = getItemsWithUnexpiredWearPeriods([productId], wardrobeItems);
   const blockedMessage = blockedItems.length
     ? formatWearPeriodConflictMessage(blockedItems)
@@ -58,7 +59,7 @@ export function useAddToCart(productId: string, size: string) {
     error,
     isBlocked: Boolean(wardrobeError || blockedMessage || duplicateMessage),
     blockedMessage,
-    duplicateMessage,
+    duplicateMessage: visibleDuplicateMessage,
     wardrobeError,
     handleAdd,
   };
