@@ -5,6 +5,7 @@ import {
   mockProducts,
 } from '@/entities/product';
 import type { UniformEligibilityProfile } from '@/shared/model';
+import { getDuplicateProductIds } from '@/shared/lib';
 import {
   addDaysToDate,
   formatWearPeriodConflictMessage,
@@ -21,6 +22,9 @@ export function receiveOrder(
 ): Omit<WardrobeItem, 'id'>[] {
   if (order.status === 'issued') {
     throw new Error('The order is already issued.');
+  }
+  if (getDuplicateProductIds(order.items).length > 0) {
+    throw new Error('An order cannot issue duplicate products.');
   }
 
   const issuedAt = getLocalDate();

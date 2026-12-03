@@ -18,6 +18,7 @@ export function AddToCartButton({
     error,
     isBlocked,
     blockedMessage,
+    duplicateMessage,
     wardrobeError,
     handleAdd,
   } = useAddToCart(productId, size);
@@ -34,6 +35,9 @@ export function AddToCartButton({
       </Button>
       {blockedMessage ? (
         <Alert role="status" severity="warning">{blockedMessage}</Alert>
+      ) : null}
+      {duplicateMessage ? (
+        <Alert role="status" severity="warning">{duplicateMessage}</Alert>
       ) : null}
       {wardrobeError ? <Alert role="alert" severity="error">{wardrobeError}</Alert> : null}
       {added ? (

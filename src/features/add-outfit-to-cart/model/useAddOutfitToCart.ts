@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 
-import { cartItemsAdded } from '@/entities/cart';
+import { cartItemsAdded, useCartItems } from '@/entities/cart';
 import type { Product } from '@/entities/product';
+import { getDuplicateProductIds } from '@/shared/lib';
 import {
   formatWearPeriodConflictMessage,
   getItemsWithUnexpiredWearPeriods,
@@ -11,6 +12,7 @@ import {
 
 export function useAddOutfitToCart(products: Product[], disabled: boolean) {
   const dispatch = useDispatch();
+  const cartItems = useCartItems();
   const { items: wardrobeItems, error: wardrobeError } = useWardrobeData();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
@@ -23,8 +25,20 @@ export function useAddOutfitToCart(products: Product[], disabled: boolean) {
   const blockedMessage = blockedItems.length
     ? formatWearPeriodConflictMessage(blockedItems)
     : undefined;
+  const outfitProductIds = new Set(products.map((product) => product.id));
+  const hasDuplicateProducts = getDuplicateProductIds([
+    ...cartItems,
+    ...products.map((product) => ({ productId: product.id, quantity: 1 })),
+  ]).some((productId) => outfitProductIds.has(productId));
+  const duplicateMessage = hasDuplicateProducts
+    ? 'В заявке уже есть эти позиции или комплект содержит повторяющиеся товары. Каждую позицию можно добавить только один раз.'
+    : undefined;
   const isButtonDisabled =
-    disabled || products.length === 0 || Boolean(wardrobeError) || blockedItems.length > 0;
+    disabled ||
+    products.length === 0 ||
+    Boolean(wardrobeError) ||
+    blockedItems.length > 0 ||
+    hasDuplicateProducts;
 
   const handleOpen = () => {
     setSelectedSizes({});
@@ -36,7 +50,7 @@ export function useAddOutfitToCart(products: Product[], disabled: boolean) {
   };
 
   const handleAdd = () => {
-    if (!hasAllSizes || blockedMessage || wardrobeError) return;
+    if (!hasAllSizes || blockedMessage || duplicateMessage || wardrobeError) return;
 
     dispatch(
       cartItemsAdded(
@@ -56,6 +70,7 @@ export function useAddOutfitToCart(products: Product[], disabled: boolean) {
     notificationOpen,
     hasAllSizes,
     blockedMessage,
+    duplicateMessage,
     wardrobeError,
     isButtonDisabled,
     handleOpen,

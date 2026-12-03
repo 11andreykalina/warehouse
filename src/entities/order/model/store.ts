@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
 
+import { getDuplicateProductIds } from '@/shared/lib';
 import type { Order, OrderItem } from './types';
 
 const ORDERS_STORAGE_KEY = 'warehouse:orders';
@@ -71,6 +72,9 @@ export const ordersReducer = ordersSlice.reducer;
 export function createOrder(items: OrderItem[]): Order {
   if (items.length === 0 || !items.every(isOrderItem)) {
     throw new Error('Cannot submit an empty or invalid issue request.');
+  }
+  if (getDuplicateProductIds(items).length > 0) {
+    throw new Error('An issue request cannot contain duplicate products.');
   }
 
   return {

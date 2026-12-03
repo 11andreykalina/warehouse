@@ -2,11 +2,7 @@ import { useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { mockCategories } from '@/entities/category';
-import {
-  cartItemQuantityUpdated,
-  cartItemRemoved,
-  useCartItems,
-} from '@/entities/cart';
+import { cartItemQuantityUpdated, cartItemRemoved, useCartItems } from '@/entities/cart';
 import { mockProducts } from '@/entities/product';
 
 export function useCartItemsModel() {
@@ -31,14 +27,6 @@ export function useCartItemsModel() {
                 productId: item.productId,
                 size: item.size,
                 quantity: item.quantity - 1,
-              }),
-            ),
-          increase: () =>
-            dispatch(
-              cartItemQuantityUpdated({
-                productId: item.productId,
-                size: item.size,
-                quantity: item.quantity + 1,
               }),
             ),
           remove: () => dispatch(cartItemRemoved({ productId: item.productId, size: item.size })),

@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 
 import { cartCleared, useCartItems } from '@/entities/cart';
 import { createOrder, orderAdded, type Order } from '@/entities/order';
+import { getDuplicateProductIds } from '@/shared/lib';
 import {
   formatWearPeriodConflictMessage,
   getItemsWithUnexpiredWearPeriods,
@@ -14,6 +15,10 @@ export function useCreateOrder(onSubmitted: (order: Order) => void) {
   const items = useCartItems();
   const { items: wardrobeItems, error: wardrobeError } = useWardrobeData();
   const [error, setError] = useState('');
+  const hasDuplicateProducts = getDuplicateProductIds(items).length > 0;
+  const duplicateMessage = hasDuplicateProducts
+    ? 'В заявке может быть только одна единица каждой позиции. Уменьшите количество дублирующихся товаров.'
+    : undefined;
   const blockedItems = getItemsWithUnexpiredWearPeriods(
     items.map((item) => item.productId),
     wardrobeItems,
@@ -21,7 +26,11 @@ export function useCreateOrder(onSubmitted: (order: Order) => void) {
   const blockedMessage = blockedItems.length
     ? formatWearPeriodConflictMessage(blockedItems)
     : undefined;
-  const canSubmit = items.length > 0 && blockedItems.length === 0 && !wardrobeError;
+  const canSubmit =
+    items.length > 0 &&
+    blockedItems.length === 0 &&
+    !hasDuplicateProducts &&
+    !wardrobeError;
 
   const handleSubmit = () => {
     if (items.length === 0) {
@@ -39,6 +48,11 @@ export function useCreateOrder(onSubmitted: (order: Order) => void) {
       return;
     }
 
+    if (duplicateMessage) {
+      setError(duplicateMessage);
+      return;
+    }
+
     try {
       const order = createOrder(items);
       dispatch(orderAdded(order));
@@ -50,5 +64,13 @@ export function useCreateOrder(onSubmitted: (order: Order) => void) {
     }
   };
 
-  return { items, error, blockedMessage, wardrobeError, canSubmit, handleSubmit };
+  return {
+    items,
+    error,
+    blockedMessage,
+    duplicateMessage,
+    wardrobeError,
+    canSubmit,
+    handleSubmit,
+  };
 }

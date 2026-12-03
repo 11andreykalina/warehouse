@@ -26,6 +26,7 @@ export function AddOutfitToCart({
     notificationOpen,
     hasAllSizes,
     blockedMessage,
+    duplicateMessage,
     wardrobeError,
     isButtonDisabled,
     handleOpen,
@@ -40,6 +41,11 @@ export function AddOutfitToCart({
       {blockedMessage ? (
         <Alert role="status" severity="warning" sx={{ mb: 1 }}>
           {blockedMessage}
+        </Alert>
+      ) : null}
+      {duplicateMessage ? (
+        <Alert role="status" severity="warning" sx={{ mb: 1 }}>
+          {duplicateMessage}
         </Alert>
       ) : null}
       {wardrobeError ? (

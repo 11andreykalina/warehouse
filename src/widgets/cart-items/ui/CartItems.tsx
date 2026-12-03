@@ -1,4 +1,3 @@
-import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { Box, IconButton, Paper, Stack, Typography } from '@mui/material';
 
@@ -54,13 +53,6 @@ export function CartItems() {
                 <RemoveIcon fontSize="small" />
               </IconButton>
               <Typography aria-live="polite" sx={cartQuantitySx}>{item.quantity}</Typography>
-              <IconButton
-                size="small"
-                aria-label={`Увеличить количество позиции ${item.product?.name ?? item.productId}`}
-                onClick={item.increase}
-              >
-                <AddIcon fontSize="small" />
-              </IconButton>
             </Stack>
             <Button type="button" variant="text" onClick={item.remove}>
               Удалить

@@ -1,18 +1,26 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 
-import { cartItemAdded } from '@/entities/cart';
+import { cartItemAdded, useCartItems } from '@/entities/cart';
 import {
   formatWearPeriodConflictMessage,
   getItemsWithUnexpiredWearPeriods,
   useWardrobeData,
 } from '@/entities/wardrobe-item';
+import { getDuplicateProductIds } from '@/shared/lib';
 
 export function useAddToCart(productId: string, size: string) {
   const dispatch = useDispatch();
+  const cartItems = useCartItems();
   const { items: wardrobeItems, error: wardrobeError } = useWardrobeData();
   const [added, setAdded] = useState(false);
   const [error, setError] = useState('');
+  const duplicateMessage = getDuplicateProductIds([
+    ...cartItems,
+    { productId, quantity: 1 },
+  ]).length
+    ? 'После подтверждения эта позиция будет добавлена в корзину.'
+    : undefined;
   const blockedItems = getItemsWithUnexpiredWearPeriods([productId], wardrobeItems);
   const blockedMessage = blockedItems.length
     ? formatWearPeriodConflictMessage(blockedItems)
@@ -24,8 +32,8 @@ export function useAddToCart(productId: string, size: string) {
       return;
     }
 
-    if (blockedMessage) {
-      setError(blockedMessage);
+    if (blockedMessage || duplicateMessage) {
+      setError(duplicateMessage ?? blockedMessage ?? '');
       return;
     }
 
@@ -42,8 +50,9 @@ export function useAddToCart(productId: string, size: string) {
   return {
     added,
     error,
-    isBlocked: Boolean(wardrobeError || blockedMessage),
+    isBlocked: Boolean(wardrobeError || blockedMessage || duplicateMessage),
     blockedMessage,
+    duplicateMessage,
     wardrobeError,
     handleAdd,
   };
