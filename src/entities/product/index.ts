@@ -4,6 +4,7 @@ export type {
   ProductSeason,
   WearPeriodUnit,
 } from './model/types';
+export { getProductProfileSize, type ProductProfileSizes } from './model/getProductProfileSize';
 export { mockProducts } from './model/mock';
 export {
   getApplicableProductEntitlements,

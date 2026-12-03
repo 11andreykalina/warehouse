@@ -1,7 +1,8 @@
 import AddShoppingCartOutlined from '@mui/icons-material/AddShoppingCartOutlined';
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Snackbar, Stack, TextField, Typography } from '@mui/material';
 
-import type { Product } from '@/entities/product';
+import { getProductProfileSize, type Product } from '@/entities/product';
+import type { UserMeasurements } from '@/entities/user';
 import { useAddOutfitToCart } from '../model/useAddOutfitToCart';
 import {
   addOutfitButtonSx,
@@ -14,10 +15,12 @@ import {
 export function AddOutfitToCart({
   outfitName,
   products,
+  profileMeasurements,
   disabled = false,
 }: {
   outfitName: string;
   products: Product[];
+  profileMeasurements: UserMeasurements;
   disabled?: boolean;
 }) {
   const {
@@ -35,6 +38,10 @@ export function AddOutfitToCart({
     handleCloseDialog,
     handleCloseNotification,
   } = useAddOutfitToCart(products, disabled);
+  const hasRecommendedSize = products.some((product) => {
+    const recommendedSize = getProductProfileSize(product, profileMeasurements);
+    return recommendedSize ? product.availableSizes.includes(recommendedSize) : false;
+  });
 
   return (
     <>
@@ -69,6 +76,11 @@ export function AddOutfitToCart({
             <Typography variant="body2" color="text.secondary">
               Выберите размер для каждой позиции комплекта «{outfitName}».
             </Typography>
+            {hasRecommendedSize ? (
+              <Typography variant="caption" color="success.main">
+                Зелёным отмечен точный размер из вашего профиля.
+              </Typography>
+            ) : null}
             {products.map((product) => (
               <Stack key={product.id} sx={outfitDialogRowSx}>
                 <Typography sx={outfitDialogProductNameSx}>{product.name}</Typography>
@@ -78,13 +90,44 @@ export function AddOutfitToCart({
                   size="small"
                   label="Размер"
                   value={selectedSizes[product.id] ?? ''}
+                  sx={
+                    selectedSizes[product.id] ===
+                    getProductProfileSize(product, profileMeasurements)
+                      ? { '& .MuiSelect-select': { color: 'success.dark', fontWeight: 700 } }
+                      : undefined
+                  }
                   disabled={product.availableSizes.length === 0}
                   onChange={(event) => handleSizeChange(product.id, event.target.value)}
                 >
                   {product.availableSizes.length === 0 ? (
                     <MenuItem value="">Размеры не указаны</MenuItem>
                   ) : (
-                    product.availableSizes.map((size) => <MenuItem key={size} value={size}>{size}</MenuItem>)
+                    product.availableSizes.map((size) => {
+                      const recommendedSize = getProductProfileSize(product, profileMeasurements);
+                      const isRecommended = size === recommendedSize;
+
+                      return (
+                        <MenuItem
+                          key={size}
+                          value={size}
+                          sx={
+                            isRecommended
+                              ? {
+                                  color: 'success.dark',
+                                  backgroundColor: 'success.light',
+                                  fontWeight: 700,
+                                  '&.Mui-selected': {
+                                    color: 'success.contrastText',
+                                    backgroundColor: 'success.main',
+                                  },
+                                }
+                              : undefined
+                          }
+                        >
+                          {size}
+                        </MenuItem>
+                      );
+                    })
                   )}
                 </TextField>
               </Stack>

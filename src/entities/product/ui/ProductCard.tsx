@@ -21,10 +21,12 @@ import {
 export function ProductCard({
   product,
   categoryName,
+  recommendedSize,
   entitlements = product.entitlements,
 }: {
   product: Product;
   categoryName: string;
+  recommendedSize?: string;
   entitlements?: ProductEntitlement[];
 }) {
   const { state } = useProductCardNavigation();
@@ -62,7 +64,14 @@ export function ProductCard({
           ))}
           <Stack direction="row" aria-label={`Доступные размеры: ${product.availableSizes.join(', ')}`} sx={productSizesSx}>
             {product.availableSizes.map((size) => (
-              <Chip key={size} label={size} size="small" variant="outlined" />
+              <Chip
+                key={size}
+                label={size}
+                size="small"
+                color={size === recommendedSize ? 'success' : 'default'}
+                variant={size === recommendedSize ? 'filled' : 'outlined'}
+                title={size === recommendedSize ? 'Размер из вашего профиля' : undefined}
+              />
             ))}
           </Stack>
         </CardContent>

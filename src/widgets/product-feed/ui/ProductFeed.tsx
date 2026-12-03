@@ -1,6 +1,6 @@
 import { FeedGrid } from '@/shared/ui';
-import type { Product } from '@/entities/product';
-import { ProductCard } from '@/entities/product';
+import { getProductProfileSize, ProductCard, type Product } from '@/entities/product';
+import { getCurrentUser } from '@/features/auth-by-badge';
 import type { UniformEligibilityProfile } from '@/shared/model';
 import { getProductFeedViewModel } from '../model/productFeed';
 
@@ -12,6 +12,7 @@ export function ProductFeed({
   entitlementProfile?: UniformEligibilityProfile;
 }) {
   const feedItems = getProductFeedViewModel(products, entitlementProfile);
+  const profileSizes = getCurrentUser().measurements;
 
   return (
     <FeedGrid>
@@ -21,6 +22,7 @@ export function ProductFeed({
           product={product}
           entitlements={entitlements}
           categoryName={categoryName}
+          recommendedSize={getProductProfileSize(product, profileSizes)}
         />
       ))}
     </FeedGrid>

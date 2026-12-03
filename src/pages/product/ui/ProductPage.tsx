@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 
-import { formatProductEntitlement, type Product } from '@/entities/product';
+import { formatProductEntitlement, getProductProfileSize, type Product } from '@/entities/product';
+import { getCurrentUser } from '@/features/auth-by-badge';
 import { AddToCartButton } from '@/features/add-to-cart';
 import { ProductSizeSelector } from '@/features/select-product-size';
 import { uniformGenderLabels, uniformServiceLabels } from '@/shared/model';
@@ -10,7 +11,15 @@ import { useProductPage } from '../model/useProductPage';
 import { useProductSelection } from '../model/useProductSelection';
 import { productDescriptionSx, productDetailsSx, productImageFrameSx, productPageSx, productTitleSx } from './ProductPage.styles';
 
-function ProductDetails({ product, category }: { product: Product; category: string }) {
+function ProductDetails({
+  product,
+  category,
+  recommendedSize,
+}: {
+  product: Product;
+  category: string;
+  recommendedSize?: string;
+}) {
   const { selectedSize, handleSelectSize } = useProductSelection();
 
   return (
@@ -42,6 +51,7 @@ function ProductDetails({ product, category }: { product: Product; category: str
           <ProductSizeSelector
             sizes={product.availableSizes}
             selected={selectedSize}
+            recommendedSize={recommendedSize}
             onSelect={handleSelectSize}
           />
         ) : (
@@ -65,9 +75,16 @@ export function ProductPage() {
     );
   }
 
+  const recommendedSize = getProductProfileSize(product, getCurrentUser().measurements);
+
   return (
     <PageStack>
-      <ProductDetails key={product.id} product={product} category={categoryName} />
+      <ProductDetails
+        key={product.id}
+        product={product}
+        category={categoryName}
+        recommendedSize={recommendedSize}
+      />
     </PageStack>
   );
 }

@@ -3,6 +3,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { Alert, Box, Chip, List, ListItem, ListItemButton, ListItemText, Paper, Stack, Typography } from '@mui/material';
 
 import { outfitGenderLabels, outfitPurposeLabels, outfitSeasonLabels, outfitServiceLabels } from '@/entities/outfit';
+import { getCurrentUser } from '@/features/auth-by-badge';
 import { AddOutfitToCart } from '@/features/add-outfit-to-cart';
 import { EmptyState, ImageWithFallback, PageStack, SectionHeading } from '@/shared/ui';
 import { useOutfitPage } from '../model/useOutfitPage';
@@ -33,6 +34,8 @@ export function OutfitPage() {
     );
   }
 
+  const profileMeasurements = getCurrentUser().measurements;
+
   return (
     <PageStack>
       <Paper component="article" sx={outfitDetailsSx}>
@@ -52,7 +55,12 @@ export function OutfitPage() {
           <Typography color="text.secondary">{productDescription}</Typography>
           {hasMissingProducts ? <Alert severity="warning">Некоторые товары из комплекта недоступны в каталоге.</Alert> : null}
           {hasNoProducts ? <Alert severity="info">Сначала добавьте товары и их размеры в состав комплекта. Заказ пока недоступен.</Alert> : null}
-          <AddOutfitToCart outfitName={outfit.name} products={products} disabled={hasMissingProducts} />
+          <AddOutfitToCart
+            outfitName={outfit.name}
+            products={products}
+            profileMeasurements={profileMeasurements}
+            disabled={hasMissingProducts}
+          />
         </Stack>
       </Paper>
 

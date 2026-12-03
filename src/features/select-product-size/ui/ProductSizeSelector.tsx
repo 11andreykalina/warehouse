@@ -6,10 +6,12 @@ import { sizeSelectorSx, sizeToggleGroupSx } from './ProductSizeSelector.styles'
 export function ProductSizeSelector({
   sizes,
   selected,
+  recommendedSize,
   onSelect,
 }: {
   sizes: string[];
   selected: string;
+  recommendedSize?: string;
   onSelect: (size: string) => void;
 }) {
   const handleChange = createProductSizeChangeHandler(onSelect);
@@ -27,11 +29,20 @@ export function ProductSizeSelector({
         sx={sizeToggleGroupSx}
       >
         {sizes.map((size) => (
-          <ToggleButton key={size} value={size}>
+          <ToggleButton
+            key={size}
+            value={size}
+            className={size === recommendedSize ? 'profile-size-recommended' : undefined}
+          >
             {size}
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
+      {recommendedSize && sizes.includes(recommendedSize) ? (
+        <Typography variant="caption" color="success.main">
+          Зелёным отмечен размер из вашего профиля
+        </Typography>
+      ) : null}
     </Stack>
   );
 }

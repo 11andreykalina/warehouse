@@ -18,4 +18,15 @@ export const sizeToggleGroupSx: SxProps<Theme> = {
     color: 'text.secondary',
     '&.Mui-selected': { borderColor: 'primary.main', backgroundColor: 'action.selected', color: 'primary.main' },
   },
+  '& .MuiToggleButton-root.profile-size-recommended': {
+    borderColor: 'success.main',
+    color: 'success.dark',
+    backgroundColor: 'success.light',
+    '&:hover': { backgroundColor: 'success.light' },
+    '&.Mui-selected': {
+      borderColor: 'success.main',
+      backgroundColor: 'success.main',
+      color: 'success.contrastText',
+    },
+  },
 };
