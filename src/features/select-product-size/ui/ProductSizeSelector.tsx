@@ -40,7 +40,7 @@ export function ProductSizeSelector({
       </ToggleButtonGroup>
       {recommendedSize && sizes.includes(recommendedSize) ? (
         <Typography variant="caption" color="success.main">
-          Зелёным отмечен размер из вашего профиля
+          Зелёной рамкой отмечен размер из вашего профиля
         </Typography>
       ) : null}
     </Stack>

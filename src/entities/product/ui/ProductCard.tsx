@@ -68,8 +68,13 @@ export function ProductCard({
                 key={size}
                 label={size}
                 size="small"
-                color={size === recommendedSize ? 'success' : 'default'}
-                variant={size === recommendedSize ? 'filled' : 'outlined'}
+                color="default"
+                variant="outlined"
+                sx={
+                  size === recommendedSize
+                    ? { border: 2, borderColor: 'success.main' }
+                    : undefined
+                }
                 title={size === recommendedSize ? 'Размер из вашего профиля' : undefined}
               />
             ))}

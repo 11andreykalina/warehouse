@@ -78,7 +78,7 @@ export function AddOutfitToCart({
             </Typography>
             {hasRecommendedSize ? (
               <Typography variant="caption" color="success.main">
-                Зелёным отмечен точный размер из вашего профиля.
+                Зелёной рамкой отмечен точный размер из вашего профиля.
               </Typography>
             ) : null}
             {products.map((product) => (
@@ -93,7 +93,19 @@ export function AddOutfitToCart({
                   sx={
                     selectedSizes[product.id] ===
                     getProductProfileSize(product, profileMeasurements)
-                      ? { '& .MuiSelect-select': { color: 'success.dark', fontWeight: 700 } }
+                      ? {
+                          '& .MuiOutlinedInput-notchedOutline': {
+                            borderColor: 'success.main',
+                            borderWidth: 2,
+                          },
+                          '&:hover .MuiOutlinedInput-notchedOutline': {
+                            borderColor: 'success.main',
+                          },
+                          '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                            borderColor: 'success.main',
+                            borderWidth: 2,
+                          },
+                        }
                       : undefined
                   }
                   disabled={product.availableSizes.length === 0}
@@ -113,13 +125,8 @@ export function AddOutfitToCart({
                           sx={
                             isRecommended
                               ? {
-                                  color: 'success.dark',
-                                  backgroundColor: 'success.light',
-                                  fontWeight: 700,
-                                  '&.Mui-selected': {
-                                    color: 'success.contrastText',
-                                    backgroundColor: 'success.main',
-                                  },
+                                  border: 2,
+                                  borderColor: 'success.main',
                                 }
                               : undefined
                           }
