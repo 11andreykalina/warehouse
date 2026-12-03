@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { cartItemAdded, useCartItems } from '@/entities/cart';
+import { useOrders } from '@/entities/order';
 import {
   formatWearPeriodConflictMessage,
   getItemsWithUnexpiredWearPeriods,
@@ -12,14 +13,19 @@ import { getDuplicateProductIds } from '@/shared/lib';
 export function useAddToCart(productId: string, size: string) {
   const dispatch = useDispatch();
   const cartItems = useCartItems();
+  const orders = useOrders();
+  const pendingOrderItems = orders
+    .filter((order) => order.status !== 'issued')
+    .flatMap((order) => order.items);
   const { items: wardrobeItems, error: wardrobeError } = useWardrobeData();
   const [added, setAdded] = useState(false);
   const [error, setError] = useState('');
   const duplicateMessage = getDuplicateProductIds([
     ...cartItems,
+    ...pendingOrderItems,
     { productId, quantity: 1 },
   ]).length
-    ? 'После подтверждения эта позиция будет добавлена в корзину.'
+    ? 'Эта позиция уже есть в корзине или в заявке, ожидающей выдачи.'
     : undefined;
   const blockedItems = getItemsWithUnexpiredWearPeriods([productId], wardrobeItems);
   const blockedMessage = blockedItems.length

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { cartItemsAdded, useCartItems } from '@/entities/cart';
+import { useOrders } from '@/entities/order';
 import type { Product } from '@/entities/product';
 import { getDuplicateProductIds } from '@/shared/lib';
 import {
@@ -13,6 +14,10 @@ import {
 export function useAddOutfitToCart(products: Product[], disabled: boolean) {
   const dispatch = useDispatch();
   const cartItems = useCartItems();
+  const orders = useOrders();
+  const pendingOrderItems = orders
+    .filter((order) => order.status !== 'issued')
+    .flatMap((order) => order.items);
   const { items: wardrobeItems, error: wardrobeError } = useWardrobeData();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
@@ -28,6 +33,7 @@ export function useAddOutfitToCart(products: Product[], disabled: boolean) {
   const outfitProductIds = new Set(products.map((product) => product.id));
   const hasDuplicateProducts = getDuplicateProductIds([
     ...cartItems,
+    ...pendingOrderItems,
     ...products.map((product) => ({ productId: product.id, quantity: 1 })),
   ]).some((productId) => outfitProductIds.has(productId));
   const duplicateMessage = hasDuplicateProducts

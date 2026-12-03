@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { cartCleared, useCartItems } from '@/entities/cart';
-import { createOrder, orderAdded, type Order } from '@/entities/order';
+import { createOrder, orderAdded, useOrders, type Order } from '@/entities/order';
 import { getDuplicateProductIds } from '@/shared/lib';
 import {
   formatWearPeriodConflictMessage,
@@ -13,11 +13,19 @@ import {
 export function useCreateOrder(onSubmitted: (order: Order) => void) {
   const dispatch = useDispatch();
   const items = useCartItems();
+  const orders = useOrders();
+  const pendingOrderItems = orders
+    .filter((order) => order.status !== 'issued')
+    .flatMap((order) => order.items);
   const { items: wardrobeItems, error: wardrobeError } = useWardrobeData();
   const [error, setError] = useState('');
-  const hasDuplicateProducts = getDuplicateProductIds(items).length > 0;
+  const cartProductIds = new Set(items.map((item) => item.productId));
+  const hasDuplicateProducts = getDuplicateProductIds([
+    ...items,
+    ...pendingOrderItems,
+  ]).some((productId) => cartProductIds.has(productId));
   const duplicateMessage = hasDuplicateProducts
-    ? 'В заявке может быть только одна единица каждой позиции. Уменьшите количество дублирующихся товаров.'
+    ? 'В заявке может быть только одна единица каждой позиции. Удалите товары, уже ожидающие выдачи.'
     : undefined;
   const blockedItems = getItemsWithUnexpiredWearPeriods(
     items.map((item) => item.productId),
