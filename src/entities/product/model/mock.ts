@@ -13,7 +13,7 @@ const catalogProducts: CatalogProduct[] = [
     categoryId: 'headwear',
     subsCategoryId: 'caps',
     season: 'summer',
-    availableSizes: ['56', '57', '58', '59', '60'],
+    availableSizes: ['53','54','55','56', '57', '58', '59'],
     entitlements: [
       {
         norm: '2',
